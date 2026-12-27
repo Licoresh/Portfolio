@@ -7,7 +7,7 @@ import SectionTitle from "./SectionTitle";
 import ProjectCard from "./ProjectCard";
 import ProjectModal from "./ProjectModal";
 
-const sections: ProjectSection[] = ["First Projects", "Roblox Games", "College Projects"];
+const sections: ProjectSection[] = ["First Projects", "Roblox Games", "Web & Systems", "College Projects"];
 const filters: ("All" | ProjectSection)[] = ["All", ...sections];
 
 export default function Projects() {
