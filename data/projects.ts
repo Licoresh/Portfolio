@@ -24,7 +24,7 @@ export const projects: Project[] = [
   {
     title: "ISHARE",
     description: "Local bartering, borrowing, and selling of items.",
-    image: "/images/projects/ishare.png",
+    image: "/images/projects/ishare-cover.png",
     technologies: ["Capstone Project", "Web Application", "Bartering", "Borrowing", "Marketplace"],
     category: "Senior High School Capstone Project",
     section: "First Projects",
