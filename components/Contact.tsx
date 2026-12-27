@@ -11,6 +11,7 @@ const contactItems = [
 ] as const;
 
 const CONTACT_EMAIL = "canetejolo0@gmail.com";
+const WEB3FORMS_ACCESS_KEY = "f2341632-e8c7-449a-b046-3c3a2ba89b0e";
 
 export default function Contact() {
   const [status, setStatus] = useState<{ type: "idle" | "sending" | "success" | "error"; message: string }>({
@@ -28,18 +29,13 @@ export default function Contact() {
 
     const formData = new FormData(form);
     const payload = {
+      access_key: WEB3FORMS_ACCESS_KEY,
       name: String(formData.get("name") || "").trim(),
       email: String(formData.get("email") || "").trim(),
-      subject: String(formData.get("subject") || "").trim(),
+      subject: `[Portfolio] ${String(formData.get("subject") || "New Message").trim()}`,
       message: String(formData.get("message") || "").trim(),
-      _honey: String(formData.get("_honey") || ""),
+      botcheck: String(formData.get("_honey") || ""),
     };
-
-    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      payload.subject || "Portfolio Inquiry"
-    )}&body=${encodeURIComponent(
-      `Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`
-    )}`;
 
     setStatus({ type: "sending", message: "Sending your message..." });
 
@@ -47,7 +43,7 @@ export default function Contact() {
     const timeout = window.setTimeout(() => controller.abort(), 8000);
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -58,7 +54,7 @@ export default function Contact() {
       });
 
       const data = await response.json().catch(() => null);
-      if (response.ok && data?.ok) {
+      if (response.ok && data?.success) {
         form.reset();
         setStatus({
           type: "success",
@@ -67,22 +63,13 @@ export default function Contact() {
         return;
       }
 
-      if (response.status === 503 || data?.fallback === "mailto") {
-        setStatus({
-          type: "success",
-          message: `Opening your email app to send this message to ${CONTACT_EMAIL}...`,
-        });
-        window.location.href = mailtoUrl;
-        return;
-      }
-
-      throw new Error(data?.error || "Failed to send message.");
-    } catch {
+      throw new Error(data?.message || "Failed to send message.");
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
       setStatus({
         type: "error",
-        message: `Direct send timed out. Opening your email app to send to ${CONTACT_EMAIL}.`,
+        message: `Could not send automatically${detail}. You can email me directly at ${CONTACT_EMAIL}.`,
       });
-      window.location.href = mailtoUrl;
     } finally {
       window.clearTimeout(timeout);
     }
