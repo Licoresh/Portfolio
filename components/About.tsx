@@ -23,8 +23,8 @@ export default function About() {
                 <p className="text-xl font-black text-white sm:text-2xl">BS Information Systems <span className="text-[var(--accent)]">•</span> 3rd Year</p>
                 <p className="mt-2 text-sm font-semibold leading-6 text-white/65 sm:text-base">Mindanao State University – Iligan Institute of Technology</p>
               </div>
-              <p className="muted text-base leading-8 sm:text-lg">Based in Iligan City, I enjoy turning ideas into practical and engaging digital products. I build responsive websites, management systems, interactive prototypes, and Roblox experiences with a focus on clean design and straightforward user journeys.</p>
-              <p className="muted text-base leading-8 sm:text-lg">I enjoy learning new technologies, solving problems through code, and improving a project one detail at a time. Whether I’m working on a community-focused platform or experimenting with game mechanics, my goal is to create work that feels useful, accessible, and enjoyable to use.</p>
+              <p className="muted text-justify text-base leading-8 sm:text-lg">Based in Iligan City, I enjoy turning ideas into practical and engaging digital products. I build responsive websites, management systems, interactive prototypes, and Roblox experiences with a focus on clean design and straightforward user journeys.</p>
+              <p className="muted text-justify text-base leading-8 sm:text-lg">I enjoy learning new technologies, solving problems through code, and improving a project one detail at a time. Whether I’m working on a community-focused platform or experimenting with game mechanics, my goal is to create work that feels useful, accessible, and enjoyable to use.</p>
             </div>
           </Reveal>
           <Reveal className="grid gap-3 sm:grid-cols-2">
