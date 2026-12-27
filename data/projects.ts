@@ -294,7 +294,7 @@ export const projects: Project[] = [
   {
     title: "Bantay Daluyan",
     description: "Drainage Monitoring and Reporting System in Iligan City — a high-fidelity prototype.",
-    image: "/images/projects/bantay-daluyan(2).png",
+    image: "/images/projects/bantay-daluyan-cover.png",
     technologies: ["College Project", "Monitoring System", "Reporting System", "High-Fidelity Prototype"],
     category: "College Project",
     section: "College Projects",
@@ -313,7 +313,7 @@ export const projects: Project[] = [
   {
     title: "Vitals",
     description: "A small clinic management system application designed for small clinics in Iligan City.",
-    image: "/images/projects/vitals.png",
+    image: "/images/projects/vitals-cover.png",
     technologies: ["College Project", "Clinic Management", "Web Application"],
     category: "College Project",
     section: "College Projects",
@@ -325,7 +325,7 @@ export const projects: Project[] = [
   {
     title: "Disaster Assistance Management System (DAMS)",
     description: "A disaster assistance management system for barangay aid, including scheduling, announcements, and aid requests.",
-    image: "/images/projects/damsss.png",
+    image: "/images/projects/dams-cover.png",
     technologies: ["College Project", "Disaster Assistance", "Barangay", "Aid Management", "Scheduling"],
     category: "College Project",
     section: "College Projects",
