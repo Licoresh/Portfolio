@@ -10,14 +10,71 @@ const contactItems = [
   { Icon: MapPin, label: "Location", value: "Iligan City" },
 ] as const;
 
+const CONTACT_EMAIL = "canetejolo0@gmail.com";
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+
 export default function Contact() {
-  const [status, setStatus] = useState("");
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const [status, setStatus] = useState<{ type: "idle" | "sending" | "success" | "error"; message: string }>({
+    type: "idle",
+    message: "",
+  });
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-    setStatus("Form validated. Connect this form to Resend, EmailJS, Formspree, or a Next.js route to send messages.");
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const formData = new FormData(form);
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      subject: String(formData.get("subject") || "").trim(),
+      message: String(formData.get("message") || "").trim(),
+      _subject: `Portfolio Inquiry: ${String(formData.get("subject") || "New Message").trim()}`,
+      _replyto: String(formData.get("email") || "").trim(),
+      _template: "table",
+      _honey: String(formData.get("_honey") || ""),
+    };
+
+    setStatus({ type: "sending", message: "Sending your message..." });
+
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.success === "false" || data?.success === false) {
+        throw new Error(data?.message || "Failed to send message.");
+      }
+
+      form.reset();
+      setStatus({
+        type: "success",
+        message: "Message sent! Thanks for reaching out — I'll get back to you soon.",
+      });
+    } catch {
+      const mailtoSubject = encodeURIComponent(payload.subject || "Portfolio Inquiry");
+      const mailtoBody = encodeURIComponent(
+        `Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`
+      );
+      setStatus({
+        type: "error",
+        message: `Could not send automatically right now. Please email me directly at ${CONTACT_EMAIL} (or click Mail above).`,
+      });
+      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
+    }
   };
+
+  const isSending = status.type === "sending";
 
   return (
     <section id="contact" className="section-pad">
@@ -26,11 +83,25 @@ export default function Contact() {
         <div className="grid gap-6 lg:grid-cols-[.85fr_1.15fr]">
           <div className="space-y-3">{contactItems.map(({ Icon, label, value, ...item }) => <div key={label} className="glass flex items-center gap-4 rounded-2xl p-5"><div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--accent)]/12 text-[var(--accent)]"><Icon size={20} /></div><div><p className="text-xs font-bold uppercase tracking-[.14em] text-white/40">{label}</p>{"href" in item ? <a href={item.href} className="mt-1 block font-bold transition hover:text-[var(--accent)]">{value}</a> : <p className="mt-1 font-bold">{value}</p>}</div></div>)}</div>
           <form onSubmit={submit} className="glass rounded-[28px] p-6 sm:p-8" noValidate>
+            <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
             <div className="grid gap-4 sm:grid-cols-2"><Field label="Name" name="name" type="text" placeholder="Your name" /><Field label="Email" name="email" type="email" placeholder="you@example.com" /></div>
             <div className="mt-4"><Field label="Subject" name="subject" type="text" placeholder="Project inquiry" /></div>
             <label className="mt-4 block text-sm font-bold">Message<textarea name="message" required minLength={10} rows={6} placeholder="Tell me about your project..." className="mt-2 w-full resize-y rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-white placeholder:text-white/28 outline-none transition focus:border-[var(--accent)]" /></label>
-            <button type="submit" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-3 font-black text-[#160b07] transition hover:-translate-y-0.5 hover:brightness-110"><Send size={17} /> Send Message</button>
-            {status && <p role="status" className="mt-4 text-sm leading-6 text-white/55">{status}</p>}
+            <button type="submit" disabled={isSending} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-3 font-black text-[#160b07] transition hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"><Send size={17} /> {isSending ? "Sending..." : "Send Message"}</button>
+            {status.message && (
+              <p
+                role="status"
+                className={`mt-4 text-sm leading-6 ${
+                  status.type === "success"
+                    ? "text-emerald-300"
+                    : status.type === "error"
+                      ? "text-amber-300"
+                      : "text-white/55"
+                }`}
+              >
+                {status.message}
+              </p>
+            )}
           </form>
         </div>
       </div>
