@@ -11,7 +11,6 @@ const contactItems = [
 ] as const;
 
 const CONTACT_EMAIL = "canetejolo0@gmail.com";
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
 
 export default function Contact() {
   const [status, setStatus] = useState<{ type: "idle" | "sending" | "success" | "error"; message: string }>({
@@ -33,44 +32,59 @@ export default function Contact() {
       email: String(formData.get("email") || "").trim(),
       subject: String(formData.get("subject") || "").trim(),
       message: String(formData.get("message") || "").trim(),
-      _subject: `Portfolio Inquiry: ${String(formData.get("subject") || "New Message").trim()}`,
-      _replyto: String(formData.get("email") || "").trim(),
-      _template: "table",
       _honey: String(formData.get("_honey") || ""),
     };
 
+    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+      payload.subject || "Portfolio Inquiry"
+    )}&body=${encodeURIComponent(
+      `Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`
+    )}`;
+
     setStatus({ type: "sending", message: "Sending your message..." });
 
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+
     try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       const data = await response.json().catch(() => null);
-      if (!response.ok || data?.success === "false" || data?.success === false) {
-        throw new Error(data?.message || "Failed to send message.");
+      if (response.ok && data?.ok) {
+        form.reset();
+        setStatus({
+          type: "success",
+          message: "Message sent! Thanks for reaching out — I'll get back to you soon.",
+        });
+        return;
       }
 
-      form.reset();
-      setStatus({
-        type: "success",
-        message: "Message sent! Thanks for reaching out — I'll get back to you soon.",
-      });
+      if (response.status === 503 || data?.fallback === "mailto") {
+        setStatus({
+          type: "success",
+          message: `Opening your email app to send this message to ${CONTACT_EMAIL}...`,
+        });
+        window.location.href = mailtoUrl;
+        return;
+      }
+
+      throw new Error(data?.error || "Failed to send message.");
     } catch {
-      const mailtoSubject = encodeURIComponent(payload.subject || "Portfolio Inquiry");
-      const mailtoBody = encodeURIComponent(
-        `Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`
-      );
       setStatus({
         type: "error",
-        message: `Could not send automatically right now. Please email me directly at ${CONTACT_EMAIL} (or click Mail above).`,
+        message: `Direct send timed out. Opening your email app to send to ${CONTACT_EMAIL}.`,
       });
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
+      window.location.href = mailtoUrl;
+    } finally {
+      window.clearTimeout(timeout);
     }
   };
 
