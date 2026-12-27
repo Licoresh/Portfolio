@@ -60,8 +60,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, provider: "formspree" });
     }
 
-    // Option 3: Web3Forms (set WEB3FORMS_ACCESS_KEY in Netlify / .env.local)
-    const web3FormsKey = process.env.WEB3FORMS_ACCESS_KEY;
+    // Option 3: Web3Forms (uses env var if set, otherwise configured access key)
+    const web3FormsKey = process.env.WEB3FORMS_ACCESS_KEY || "f2341632-e8c7-449a-b046-3c3a2ba89b0e";
     if (web3FormsKey) {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
