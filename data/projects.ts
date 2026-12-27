@@ -82,6 +82,22 @@ export const projects: Project[] = [
     screenshots: ["/images/projects/deep-hold.png", "/images/projects/deep-hold-2.png"],
   },
   {
+    title: "Eat LuckyBlocks",
+    description: "Eat Lucky Blocks to grow massive, dash into rivals, unlock random powerups, hatch rare pets, and climb leaderboards — with 1,500+ visits.",
+    image: "/images/projects/eat-luckyblocks.png",
+    technologies: ["Roblox Studio", "Luau", "Simulation", "Pets", "PvP"],
+    category: "Roblox Game",
+    section: "Roblox Games",
+    play: "https://www.roblox.com/games/91375925623432/Eat-LuckyBlocks",
+    overview: "A Roblox lucky-block eating simulator under Creatics Studio featuring growth progression, dashing PvP, random powerups, pets, skins, and leaderboards.",
+    features: [
+      "Lucky block eating and size-growth progression loop",
+      "Dashing PvP mechanics and random powerup rewards",
+      "Collectible pets, skins, daily codes, and leaderboards",
+    ],
+    screenshots: ["/images/projects/eat-luckyblocks.png"],
+  },
+  {
     title: "Dongdaemun Game",
     description: "A Roblox multiplayer survival/party game inspired by the classic Dongdaemun game.",
     image: "/images/projects/dongdaemun-game.png",
